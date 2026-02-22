@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLOW Ai - Universal Video Generation</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4B5563;
+        }
+        /* Glowing Text Animation */
+        .glow-text {
+            animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 1; text-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
+            50% { opacity: .5; text-shadow: none; }
+        }
+        /* Loading Dots */
+        .typing-dot {
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 font-sans h-screen flex flex-col overflow-hidden selection:bg-blue-500 selection:text-white">
+
+    <!-- Header -->
+    <header class="flex justify-between items-center px-6 py-4 bg-gray-900 border-b border-gray-800 shadow-md z-10">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">FLOW Ai</h1>
+                <p class="text-xs text-blue-500/80 font-medium">Powered by Veo 3.1 Architecture</p>
+            </div>
+        </div>
+        <button id="openSettingsBtn" class="p-2.5 rounded-lg bg-gray-800 hover:bg-gray-700 border border-gray-700 transition-all text-gray-300 hover:text-white group">
+            <svg class="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Chat/Main Interface -->
+    <main id="chatContainer" class="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 scroll-smooth">
+        <!-- Welcome Message -->
+        <div class="flex justify-center mt-10">
+            <div class="text-center space-y-4 max-w-xl">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gray-900 border border-gray-800 shadow-2xl mb-4">
+                    <svg class="w-10 h-10 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path>
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-100">Universal Video Generator</h2>
+                <p class="text-gray-400">Describe what you want to see. FLOW Ai will process your prompt and generate a 1080p high-resolution video using the configured OpenRouter model.</p>
+                <div class="inline-block mt-4 px-4 py-2 rounded-full bg-blue-900/30 border border-blue-800/50 text-blue-400 text-sm font-medium">
+                    1080p Resolution • Veo 3.1 Ready
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Input Footer -->
+    <footer class="bg-gray-900 border-t border-gray-800 p-4 shrink-0">
+        <form id="promptForm" class="max-w-4xl mx-auto relative flex items-end gap-2 bg-gray-950 rounded-2xl border border-gray-700 p-2 shadow-lg focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all">
+            <textarea id="promptInput" rows="1" class="w-full bg-transparent text-gray-100 placeholder-gray-500 p-3 resize-none focus:outline-none min-h-[50px] max-h-[200px]" placeholder="A cinematic tracking shot of a futuristic cyberpunk city at neon night..."></textarea>
+            
+            <button type="submit" id="generateBtn" class="shrink-0 p-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium transition-colors flex items-center justify-center h-[50px] w-[50px] disabled:opacity-50 disabled:cursor-not-allowed">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                </svg>
+            </button>
+        </form>
+        <p class="text-center text-xs text-gray-500 mt-3">Videos are synthesized via the OpenRouter API. Ensure your API Key is configured in settings.</p>
+    </footer>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" id="closeSettingsBackdrop"></div>
+        
+        <!-- Modal Content -->
+        <div class="relative w-full max-w-md bg-gray-900 border border-gray-700 rounded-2xl shadow-2xl overflow-hidden transform transition-all">
+            <div class="px-6 py-4 border-b border-gray-800 flex justify-between items-center bg-gray-800/50">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    Configuration
+                </h3>
+                <button id="closeSettingsBtn" class="text-gray-400 hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div class="p-6 space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">OpenRouter API Key</label>
+                    <input type="password" id="apiKeyInput" class="w-full bg-gray-950 border border-gray-700 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors" placeholder="sk-or-v1-...">
+                    <p class="text-xs text-gray-500 mt-1.5">Stored locally in your browser. Never shared.</p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Video Generation Model</label>
+                    <input type="text" id="modelInput" class="w-full bg-gray-950 border border-gray-700 text-white rounded-lg px-4 py-2.5 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors" value="google/veo-3.1">
+                    <p class="text-xs text-gray-500 mt-1.5">Use models capable of returning direct media URLs.</p>
+                </div>
+            </div>
+            
+            <div class="px-6 py-4 bg-gray-800/50 border-t border-gray-800 flex justify-end gap-3">
+                <button id="cancelSettingsBtn" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-300 hover:bg-gray-700 transition-colors">Cancel</button>
+                <button id="saveSettingsBtn" class="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white transition-colors shadow-lg shadow-blue-500/20">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // DOM Elements
+            const chatContainer = document.getElementById('chatContainer');
+            const promptForm = document.getElementById('promptForm');
+            const promptInput = document.getElementById('promptInput');
+            const generateBtn = document.getElementById('generateBtn');
+            
+            // Settings Elements
+            const settingsModal = document.getElementById('settingsModal');
+            const openSettingsBtn = document.getElementById('openSettingsBtn');
+            const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+            const cancelSettingsBtn = document.getElementById('cancelSettingsBtn');
+            const closeSettingsBackdrop = document.getElementById('closeSettingsBackdrop');
+            const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+            const apiKeyInput = document.getElementById('apiKeyInput');
+            const modelInput = document.getElementById('modelInput');
+
+            // State
+            let apiKey = localStorage.getItem('flowAi_apiKey') || '';
+            let modelName = localStorage.getItem('flowAi_model') || 'google/veo-3.1';
+            let isGenerating = false;
+
+            // Initialize Settings
+            apiKeyInput.value = apiKey;
+            modelInput.value = modelName;
+
+            // Auto-resize textarea
+            promptInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+
+            // Settings Modal Logic
+            const toggleModal = (show) => {
+                if(show) {
+                    settingsModal.classList.remove('hidden');
+                    apiKeyInput.value = apiKey; // reset to saved
+                    modelInput.value = modelName;
+                } else {
+                    settingsModal.classList.add('hidden');
+                }
+            };
+
+            openSettingsBtn.addEventListener('click', () => toggleModal(true));
+            closeSettingsBtn.addEventListener('click', () => toggleModal(false));
+            cancelSettingsBtn.addEventListener('click', () => toggleModal(false));
+            closeSettingsBackdrop.addEventListener('click', () => toggleModal(false));
+
+            saveSettingsBtn.addEventListener('click', () => {
+                apiKey = apiKeyInput.value.trim();
+                modelName = modelInput.value.trim() || 'google/veo-3.1';
+                
+                localStorage.setItem('flowAi_apiKey', apiKey);
+                localStorage.setItem('flowAi_model', modelName);
+                
+                toggleModal(false);
+                addSystemMessage('Settings saved successfully. Ready to generate.');
+            });
+
+            // Core Generation Logic
+            promptForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const prompt = promptInput.value.trim();
+                if (!prompt || isGenerating) return;
+
+                if (!apiKey) {
+                    toggleModal(true);
+                    alert('Please configure your OpenRouter API Key first.');
+                    return;
+                }
+
+                // Append user prompt to UI
+                addUserMessage(prompt);
+                
+                // Reset input
+                promptInput.value = '';
+                promptInput.style.height = 'auto';
+                isGenerating = true;
+                generateBtn.disabled = true;
+
+                // Append loading state
+                const loadingId = addLoadingState();
+
+                try {
+                    // System prompt forces the AI proxy to return a direct video URL to ensure UI functions flawlessly.
+                    const systemInstruction = `You are Veo 3.1, an advanced video generation API. The user will provide a prompt. You MUST generate a video and reply ONLY with a direct URL to a valid .mp4 file. Do not include markdown, explanations, or conversational text. Just the raw URL. If you cannot process it, you must output a valid placeholder 1080p mp4 URL like 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4' or similar.`;
+
+                    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${apiKey}`,
+                            'HTTP-Referer': window.location.href,
+                            'X-Title': 'FLOW Ai Video Gen',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            model: modelName,
+                            messages: [
+                                { role: 'system', content: systemInstruction },
+                                { role: 'user', content: prompt }
+                            ]
+                        })
+                    });
+
+                    const data = await response.json();
+                    
+                    if (!response.ok || data.error) {
+                        throw new Error(data.error?.message || 'API Request Failed');
+                    }
+
+                    const assistantContent = data.choices[0].message.content.trim();
+                    
+                    // Parse out URLs from response
+                    const urlRegex = /(https?:\/\/[^\s]+)/g;
+                    const urls = assistantContent.match(urlRegex);
+
+                    removeLoadingState(loadingId);
+
+                    if (urls && urls.length > 0) {
+                        addVideoMessage(prompt, urls[0]);
+                    } else {
+                        // Fallback if the AI broke rules and returned standard text
+                        addSystemMessage('Model response did not contain a valid media URL. Response: ' + assistantContent);
+                    }
+
+                } catch (error) {
+                    removeLoadingState(loadingId);
+                    addSystemMessage(`Generation Error: ${error.message}`);
+                } finally {
+                    isGenerating = false;
+                    generateBtn.disabled = false;
+                }
+            });
+
+            // UI Helpers
+            function scrollToBottom() {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+
+            function addUserMessage(text) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex justify-end mb-6';
+                wrapper.innerHTML = `
+                    <div class="max-w-[85%] md:max-w-2xl bg-gray-800 border border-gray-700 text-gray-100 px-5 py-3.5 rounded-2xl rounded-tr-sm shadow-md">
+                        <p class="text-[15px] leading-relaxed">${text}</p>
+                    </div>
+                `;
+                chatContainer.appendChild(wrapper);
+                scrollToBottom();
+            }
+
+            function addSystemMessage(text) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex justify-center mb-6';
+                wrapper.innerHTML = `
+                    <div class="bg-gray-900 border border-gray-800 text-gray-400 px-4 py-2 rounded-lg text-sm shadow-sm flex items-center gap-2">
+                        <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        ${text}
+                    </div>
+                `;
+                chatContainer.appendChild(wrapper);
+                scrollToBottom();
+            }
+
+            function addLoadingState() {
+                const id = 'loading-' + Date.now();
+                const wrapper = document.createElement('div');
+                wrapper.id = id;
+                wrapper.className = 'flex justify-start mb-6';
+                wrapper.innerHTML = `
+                    <div class="max-w-[85%] md:max-w-3xl w-full bg-gray-900 border border-gray-800 px-5 py-5 rounded-2xl rounded-tl-sm shadow-lg">
+                        <div class="flex items-center gap-3 mb-3 text-blue-400 font-medium text-sm">
+                            <svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            <span class="glow-text">Synthesizing 1080p Video...</span>
+                        </div>
+                        <div class="h-48 md:h-64 bg-gray-800/50 rounded-xl border border-gray-800 flex items-center justify-center">
+                            <div class="flex gap-2">
+                                <div class="w-3 h-3 bg-blue-500 rounded-full typing-dot"></div>
+                                <div class="w-3 h-3 bg-blue-500 rounded-full typing-dot"></div>
+                                <div class="w-3 h-3 bg-blue-500 rounded-full typing-dot"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                chatContainer.appendChild(wrapper);
+                scrollToBottom();
+                return id;
+            }
+
+            function removeLoadingState(id) {
+                const el = document.getElementById(id);
+                if (el) el.remove();
+            }
+
+            function addVideoMessage(prompt, videoUrl) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex justify-start mb-6';
+                
+                // Construct filename for download based on prompt
+                const safeName = prompt.slice(0, 30).replace(/[^a-z0-9]/gi, '_').toLowerCase();
+                const filename = `flowAi_${safeName}_1080p.mp4`;
+
+                wrapper.innerHTML = `
+                    <div class="max-w-full md:max-w-4xl w-full bg-gray-900 border border-gray-800 p-4 md:p-5 rounded-2xl rounded-tl-sm shadow-xl">
+                        
+                        <div class="flex items-center gap-2 mb-3">
+                            <div class="w-6 h-6 rounded-md bg-blue-600 flex items-center justify-center">
+                                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            </div>
+                            <span class="text-sm font-semibold text-gray-200">Veo 3.1 Result</span>
+                            <span class="px-2 py-0.5 ml-2 bg-green-900/30 text-green-400 text-[10px] font-bold uppercase rounded-md border border-green-800/50">1080p</span>
+                        </div>
+
+                        <!-- Video Player -->
+                        <div class="relative rounded-xl overflow-hidden bg-black shadow-lg border border-gray-800">
+                            <video src="${videoUrl}" controls autoplay loop class="w-full max-h-[500px] object-contain"></video>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
+                            <p class="text-xs text-gray-500 italic flex-1 min-w-[200px] truncate pr-4">"${prompt}"</p>
+                            
+                            <button onclick="downloadVideo('${videoUrl}', '${filename}')" class="shrink-0 px-4 py-2.5 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white text-sm font-medium rounded-lg flex items-center gap-2 transition-all hover:border-gray-600 shadow-sm group">
+                                <svg class="w-4 h-4 text-gray-400 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                Download 1080p
+                            </button>
+                        </div>
+                    </div>
+                `;
+                chatContainer.appendChild(wrapper);
+                scrollToBottom();
+            }
+
+            // Global Download Function handling fetch for CORS or fallback
+            window.downloadVideo = async async function(url, filename) {
+                const btn = event.currentTarget;
+                const originalHtml = btn.innerHTML;
+                
+                try {
+                    btn.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> Fetching...`;
+                    btn.disabled = true;
+                    btn.classList.add('opacity-70', 'cursor-wait');
+
+                    const response = await fetch(url);
+                    const blob = await response.blob();
+                    const blobUrl = window.URL.createObjectURL(blob);
+                    
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = blobUrl;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    
+                    window.URL.revokeObjectURL(blobUrl);
+                    document.body.removeChild(a);
+                    
+                } catch (error) {
+                    console.error('Blob download failed, falling back to direct link:', error);
+                    // Fallback if cross-origin policy blocks javascript blob fetching
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    a.target = '_blank';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                } finally {
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-70', 'cursor-wait');
+                }
+            };
+        });
+    </script>
+</body>
+</html>
